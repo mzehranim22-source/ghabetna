@@ -1,0 +1,30 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+pydantic-settings==2.5.2
+python-dotenv==1.0.1
+
+# Base de données (une seule, partagée par tous les modules)
+sqlalchemy[asyncio]==2.0.35
+asyncpg==0.29.0
+psycopg2-binary==2.9.9
+alembic==1.13.2
+geoalchemy2==0.15.2
+shapely==2.0.6
+
+# Cache / file d'attente
+redis==5.0.8
+
+# Authentification
+python-jose[cryptography]==3.3.0
+bcrypt==4.2.0
+python-multipart==0.0.9
+
+# Email (activation de compte)
+fastapi-mail==1.4.1
+
+# Appels HTTP externes (n8n, Groq) — plus d'appels inter-services internes
+httpx==0.27.2
+
+# Rate limiting (anciennement dans l'API Gateway)
+slowapi==0.1.9

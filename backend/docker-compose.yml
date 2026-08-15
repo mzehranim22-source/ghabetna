@@ -1,0 +1,58 @@
+# AVANT : docker-compose.yml définissait 6 services (api_gateway,
+# auth_service, forest_service, incident_service, analytics_service,
+# + 4 bases de données séparées) = 10 conteneurs applicatifs.
+#
+# MAINTENANT : 1 backend + 1 base PostgreSQL/PostGIS + 1 Redis + n8n
+# (qui reste externe). Le nombre de conteneurs à orchestrer, démarrer
+# et surveiller passe de 10+ à 4.
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: ghabetna
+      POSTGRES_PASSWORD: ghabetna
+      POSTGRES_DB: ghabetna
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ghabetna"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  n8n_data:
